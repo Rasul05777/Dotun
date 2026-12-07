@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#183623">
+  <title>Каталог | Датуна продукт</title>
+  <meta name="description" content="Урбеч, масла холодного отжима и мука. Найдите товар по названию или выберите категорию.">
+  <meta name="robots" content="noindex, follow" data-demo-index>
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:site_name" content="Датуна продукт">
+  <meta property="og:title" content="Каталог | Датуна продукт">
+  <meta property="og:description" content="Урбеч, масла холодного отжима и мука. Найдите товар по названию или выберите категорию.">
+  <meta property="og:image" content="assets/images/hero/assortment.webp">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/variables.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+  <script type="module" src="assets/js/catalog.js"></script>
+</head>
+<body data-page="catalog">
+
+<a class="skip-link" href="#main">К содержанию</a>
+<div class="topbar">
+  <ul class="container topbar-list">
+    <li><svg class="icon " aria-hidden="true"><use href="assets/icons/sprite.svg#leaf"></use></svg> Натуральные продукты Дагестана</li>
+    <li><svg class="icon " aria-hidden="true"><use href="assets/icons/sprite.svg#drop"></use></svg> Масла холодного отжима</li>
+    <li><svg class="icon " aria-hidden="true"><use href="assets/icons/sprite.svg#star"></use></svg> Авторские вкусы урбеча</li>
+    <li><svg class="icon " aria-hidden="true"><use href="assets/icons/sprite.svg#mountains"></use></svg> Собственное производство</li>
+  </ul>
+</div>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html"><img src="assets/images/brand/logo.webp" width="154" height="47" alt="Датуна продукт"></a>
+    <nav class="navigation" id="navigation" aria-label="Основная навигация">
+      <a href="catalog.html">Каталог</a>
+      <a href="about.html">О продукте</a>
+      <a href="about.html#benefits">Польза</a>
+      <a href="cooperation.html">Сотрудничество</a>
+      <a href="contacts.html">Контакты</a>
+    </nav>
+    <div class="header-actions">
+      <a class="icon-button" href="catalog.html#search" aria-label="Поиск"><svg class="icon " aria-hidden="true"><use href="assets/icons/sprite.svg#search"></use></svg></a>
+      <a class="icon-button" href="favorites.html" aria-label="Избранное"><svg class="icon " aria-hidden="true"><use href="assets/icons/sprite.svg#heart"></use></svg></a>
+      <a class="icon-button cart-link" href="cart.html" aria-label="Корзина"><svg class="icon " aria-hidden="true"><use href="assets/icons/sprite.svg#bag"></use></svg><span data-cart-count aria-hidden="true">0</span></a>
+      <button class="icon-button menu-button" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="navigation" data-menu hidden><svg class="icon " aria-hidden="true"><use href="assets/icons/sprite.svg#menu"></use></svg></button>
+    </div>
+  </div>
+</header>
+<main class="container interior " id="main">
+  <nav class="breadcrumbs" aria-label="Хлебные крошки"><a href="index.html">Главная</a><span aria-hidden="true">/</span><span aria-current="page">Каталог</span></nav>
+  <h1>Каталог</h1>
+
+
+  <div class="catalog-filters">
+    <div class="filter-tabs" role="group" aria-label="Категории каталога" data-tabs></div>
+    <div class="catalog-inputs">
+      <label class="field" for="search">Поиск по названию
+        <input id="search" type="search" placeholder="Например, урбеч">
+      </label>
+      <label class="field" for="sort">Сортировка
+        <select id="sort"><option value="">По умолчанию</option><option value="asc">Сначала дешевле</option><option value="desc">Сначала дороже</option></select>
+      </label>
+    </div>
+  </div>
+  <p class="demo-note" data-demo hidden>Демонстрационные товары и цены</p>
+  <p class="results-count" role="status" data-results></p>
+  <div class="product-grid" data-catalog aria-busy="true"></div>
+  <noscript><p>Для просмотра товаров включите JavaScript.</p></noscript>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand"><a class="brand" href="index.html"><img src="assets/images/brand/logo.webp" width="154" height="47" alt="Датуна продукт"></a><p>Натуральные продукты<br>Дагестана</p></div>
+    <nav aria-label="Каталог в подвале">
+      <h2>Каталог</h2>
+      <a href="catalog.html?category=urbech">Урбечи</a>
+      <a href="catalog.html?category=oil">Масла холодного отжима</a>
+      <a href="catalog.html?category=flour">Мука</a>
+      <a href="catalog.html?category=gift" data-gift hidden>Подарочные наборы</a>
+    </nav>
+    <nav aria-label="О компании в подвале">
+      <h2>О нас</h2>
+      <a href="about.html">О производстве</a>
+      <a href="about.html#benefits">Польза продуктов</a>
+      <a href="cooperation.html">Сотрудничество</a>
+      <a href="contacts.html">Контакты</a>
+    </nav>
+    <div><h2>Связаться с нами</h2><div class="footer-contacts" data-contacts="compact"><p>Контакты уточняются</p></div></div>
+  </div>
+</footer>
+<div class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

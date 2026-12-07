@@ -1,0 +1,37 @@
+[
+  {
+    "id": "urbech-01", "slug": "hazelnut-urbech", "name": "Урбеч из фундука",
+    "category": "urbech", "price": 690, "weight": "300 г",
+    "description": "Ореховая паста с выразительным вкусом фундука. Попробуйте её с кашей, тостами или фруктами.",
+    "ingredients": "Фундук.", "images": ["assets/images/products/hazelnut-urbech.webp"],
+    "inStock": true, "isBestseller": true
+  },
+  {
+    "id": "urbech-02", "slug": "pumpkin-urbech", "name": "Урбеч из тыквенных семечек",
+    "category": "urbech", "price": 590, "weight": "300 г",
+    "description": "Паста из тыквенных семечек для завтраков, соусов и заправок.",
+    "ingredients": "Тыквенные семечки.", "images": ["assets/images/products/pumpkin-urbech.webp"],
+    "inStock": true, "isBestseller": true
+  },
+  {
+    "id": "oil-01", "slug": "flaxseed-oil", "name": "Масло льняное холодного отжима",
+    "category": "oil", "price": 490, "weight": "250 мл",
+    "description": "Льняное масло для заправок, салатов и подачи готовых блюд.",
+    "ingredients": "Масло льняное.", "images": ["assets/images/products/flaxseed-oil.webp"],
+    "inStock": true, "isBestseller": true
+  },
+  {
+    "id": "oil-02", "slug": "sunflower-oil", "name": "Масло подсолнечное холодного отжима",
+    "category": "oil", "price": 450, "weight": "250 мл",
+    "description": "Подсолнечное масло с характерным ароматом семечек. Подходит для салатов и подачи готовых блюд.",
+    "ingredients": "Масло подсолнечное.", "images": ["assets/images/products/sunflower-oil.webp"],
+    "inStock": true, "isBestseller": true
+  },
+  {
+    "id": "flour-01", "slug": "buckwheat-flour", "name": "Мука из зелёной гречки цельнозерновая",
+    "category": "flour", "price": 290, "weight": "500 г",
+    "description": "Гречневая мука для блинов, хлеба и домашней выпечки.",
+    "ingredients": "Зелёная гречка.", "images": ["assets/images/products/buckwheat-flour.webp"],
+    "inStock": true, "isBestseller": true
+  }
+]
