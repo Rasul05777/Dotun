@@ -10,12 +10,11 @@
 .navigation, .header-actions { display: flex; align-items: center; }
 .navigation { gap: clamp(.75rem, 2.4vw, 3rem); font-weight: 700; font-size: var(--text-sm); }
 .navigation a { padding-block: var(--space-2); white-space: nowrap; }
+.navigation .mobile-shop-link { display: none; }
 .navigation a:hover, .navigation a[aria-current="page"] { color: var(--green); text-decoration: underline; text-underline-offset: .3em; }
 .header-actions { gap: var(--space-1); }
 .icon-button { position: relative; display: inline-grid; place-items: center; flex: none; width: var(--control); height: var(--control); padding: 0; color: inherit; border: 0; background: transparent; border-radius: var(--radius-sm); }
 .icon-button:hover { background: var(--beige); }
-.cart-link span { position: absolute; top: .1rem; right: -.05rem; min-width: 1.13rem; height: 1.13rem; padding-inline: 2px; display: grid; place-items: center; background: var(--green); color: var(--white); border-radius: 2rem; font-size: .67rem; font-weight: 700; line-height: 1; }
-.cart-link .icon { transform: translateX(-.15rem); }
 .menu-button { display: none; }
 
 .button-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
@@ -49,7 +48,7 @@
 .product-card .favorite-button { position: absolute; z-index: 1; top: .15rem; right: .15rem; }
 .favorite-button[aria-pressed="true"] { color: var(--green); }
 .favorite-button[aria-pressed="true"] .icon { fill: currentColor; }
-.add-button { width: 2.5rem; height: 2.35rem; padding: 0; min-height: 2.35rem; }
+.whatsapp-button { min-width: var(--control); padding: 0; }
 .static-price { font-weight: 700; white-space: nowrap; }
 
 .site-footer { margin-top: var(--space-5); background: url('../images/brand/mountains.svg') right bottom / min(34vw, 31rem) auto no-repeat; }

@@ -2,9 +2,8 @@ import { config } from './config.js';
 
 const activeCategories = config.categories.filter(category => category.enabled !== false);
 const currency = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 2, minimumFractionDigits: 0 });
-const keys = { cart: 'datuna.cart.v1', favorites: 'datuna.favorites.v1' };
-const store = {};
-const quantityLimit = 99;
+const favoritesKey = 'datuna.favorites.v1';
+let favorites = readFavorites();
 let productsPromise;
 let toastTimer;
 
@@ -34,36 +33,21 @@ export function getProducts() {
   return productsPromise;
 }
 
-function read(type) {
-  let saved;
+function readFavorites() {
   try {
-    saved = JSON.parse(localStorage.getItem(keys[type]));
-  } catch {
-    saved = null;
-  }
-
-  if (type === 'favorites') {
+    const saved = JSON.parse(localStorage.getItem(favoritesKey));
     return Array.isArray(saved) ? [...new Set(saved.filter(id => typeof id === 'string'))] : [];
-  }
-  return Object.fromEntries(Object.entries(saved ?? {}).filter(([id, quantity]) =>
-    id && Number.isInteger(quantity) && quantity > 0 && quantity <= quantityLimit));
-}
-
-function save(type, value) {
-  store[type] = value;
-  let persisted = true;
-  try {
-    localStorage.setItem(keys[type], JSON.stringify(value));
   } catch {
-    persisted = false;
+    return [];
   }
-  document.dispatchEvent(new CustomEvent('datuna:change', { detail: type }));
-  return persisted;
 }
 
-export const getCart = () => store.cart;
-export const getFavorites = () => store.favorites;
-export const subscribe = handler => document.addEventListener('datuna:change', event => handler(event.detail));
+function announceFavoritesChange() {
+  document.dispatchEvent(new Event('datuna:favorites-change'));
+}
+
+export const getFavorites = () => favorites;
+export const subscribe = handler => document.addEventListener('datuna:favorites-change', handler);
 
 export function notify(message) {
   const toast = document.querySelector('.toast');
@@ -72,42 +56,32 @@ export function notify(message) {
   toastTimer = setTimeout(() => { toast.textContent = ''; }, 3400);
 }
 
-export function changeQuantity(product, change) {
-  const current = Object.hasOwn(store.cart, product.id) ? store.cart[product.id] : 0;
-  if (change > 0 && !product.inStock) return;
-  if (change > 0 && current >= quantityLimit) {
-    notify(`Максимум ${quantityLimit} единиц одного товара`);
-    return;
-  }
-
-  const next = { ...store.cart };
-  const quantity = current + change;
-  if (quantity > 0) next[product.id] = quantity;
-  else delete next[product.id];
-  const persisted = save('cart', next);
-  if (!persisted) notify('Корзина обновлена только на этой странице');
-  else if (current === 0 && change > 0) notify('Товар добавлен в корзину');
-  else if (quantity <= 0) notify('Товар удалён из корзины');
-}
-
 function toggleFavorite(product) {
-  const hasProduct = store.favorites.includes(product.id);
-  const next = hasProduct ? store.favorites.filter(id => id !== product.id) : [...store.favorites, product.id];
-  const persisted = save('favorites', next);
+  const hasProduct = favorites.includes(product.id);
+  favorites = hasProduct ? favorites.filter(id => id !== product.id) : [...favorites, product.id];
+  let persisted = true;
+  try {
+    localStorage.setItem(favoritesKey, JSON.stringify(favorites));
+  } catch {
+    persisted = false;
+  }
+  announceFavoritesChange();
   if (!persisted) notify('Избранное обновлено только на этой странице');
   else notify(hasProduct ? 'Товар удалён из избранного' : 'Товар добавлен в избранное');
 }
 
 export function favoriteButton(product) {
-  const pressed = store.favorites.includes(product.id);
+  const pressed = favorites.includes(product.id);
   return `<button class="icon-button favorite-button" type="button" aria-pressed="${pressed}" aria-label="Избранное: ${escape(product.name)}" data-favorite="${escape(product.id)}">${icon('heart')}</button>`;
 }
 
-export function addButton(product, compact = false) {
-  const name = product.inStock ? `В корзину: ${product.name}` : `Нет в наличии: ${product.name}`;
-  return `<button class="button button-primary${compact ? ' add-button' : ''}" type="button" data-add="${escape(product.id)}" aria-label="${escape(name)}" ${product.inStock ? '' : 'disabled'}>
-    ${icon('bag')}${compact ? '' : product.inStock ? 'В корзину' : 'Нет в наличии'}
-  </button>`;
+export function whatsappButton(product, compact = false) {
+  if (!product.inStock) return '';
+  const message = `Здравствуйте! Хочу заказать товар «${product.name}» (${product.weight}).`;
+  const url = whatsappUrl(message);
+  if (!url) return compact ? '' : '<p class="demo-note">Номер WhatsApp уточняется.</p>';
+
+  return `<a class="button button-primary${compact ? ' whatsapp-button' : ''}" href="${url}" target="_blank" rel="noopener noreferrer" aria-label="Написать в WhatsApp: ${escape(product.name)}">${icon('whatsapp')}${compact ? '' : 'Написать в WhatsApp'}</a>`;
 }
 
 export function productCard(product) {
@@ -120,19 +94,17 @@ export function productCard(product) {
     </a>
     <h3><a href="${link}">${name}</a></h3>
     <p class="product-weight">${escape(product.weight)}${product.inStock ? '' : ' · Нет в наличии'}</p>
-    <div class="price-row"><span class="static-price">${money(product.price)}</span>${addButton(product, true)}</div>
+    <div class="price-row"><span class="static-price">${money(product.price)}</span>${whatsappButton(product, true)}</div>
   </article>`;
 }
 
-export function bindProductButtons(container, products) {
+export function bindFavoriteButtons(container, products) {
   const byId = new Map(products.map(product => [product.id, product]));
   container.addEventListener('click', event => {
-    const button = event.target.closest('button[data-add], button[data-favorite]');
+    const button = event.target.closest('button[data-favorite]');
     if (!button || !container.contains(button)) return;
-    const product = byId.get(button.dataset.add ?? button.dataset.favorite);
-    if (!product) return;
-    if (button.hasAttribute('data-add')) changeQuantity(product, 1);
-    else toggleFavorite(product);
+    const product = byId.get(button.dataset.favorite);
+    if (product) toggleFavorite(product);
   });
 }
 
@@ -165,17 +137,24 @@ export function setupTabs(container, label, initialCategory, onSelect) {
   });
 }
 
-export function messengerLinks(message) {
+function whatsappUrl(message) {
+  const phone = config.messengers.whatsapp.replace(/[\s()+-]/g, '');
+  if (!/^[1-9]\d{6,14}$/.test(phone)) return '';
+  const query = message ? `?text=${encodeURIComponent(message)}` : '';
+  return `https://wa.me/${phone}${query}`;
+}
+
+function messengerLinks(message) {
   const links = [];
-  const whatsapp = config.messengers.whatsapp.replace(/[\s()+-]/g, '');
+  const whatsapp = whatsappUrl(message);
   const telegram = config.messengers.telegram.trim().replace(/^@/, '');
   const query = message ? `?text=${encodeURIComponent(message)}` : '';
-  if (/^[1-9]\d{6,14}$/.test(whatsapp)) links.push({ name: 'WhatsApp', url: `https://wa.me/${whatsapp}${query}` });
+  if (whatsapp) links.push({ name: 'WhatsApp', url: whatsapp });
   if (/^[a-zA-Z0-9_]{5,32}$/.test(telegram)) links.push({ name: 'Telegram', url: `https://t.me/${telegram}${query}` });
   return links;
 }
 
-export function messengerButtons(links) {
+function messengerButtons(links) {
   return links.map(({ name, url }) => `<a class="button button-primary" href="${escape(url)}" target="_blank" rel="noopener noreferrer">${icon('chat')} ${name}</a>`).join('');
 }
 
@@ -224,13 +203,6 @@ function showContacts() {
   }
 }
 
-function updateCounters() {
-  const count = Object.values(store.cart).reduce((total, quantity) => total + quantity, 0);
-  const badge = document.querySelector('[data-cart-count]');
-  badge.textContent = count > quantityLimit ? '99+' : count;
-  badge.closest('a').setAttribute('aria-label', `Корзина: ${count}`);
-}
-
 function setupMenu() {
   const button = document.querySelector('[data-menu]');
   const nav = document.querySelector('#navigation');
@@ -267,7 +239,10 @@ function setupHomepage() {
   const categories = document.querySelector('[data-categories]');
   categories.innerHTML = activeCategories.map(category => `
     <a class="category-card" href="catalog.html?category=${encodeURIComponent(category.id)}">
-      <img src="assets/images/categories/${escape(category.image)}" width="240" height="116" alt="" loading="lazy" decoding="async">
+      <picture>
+        ${category.mobileImage ? `<source media="(max-width: 580px)" srcset="assets/images/categories/${escape(category.mobileImage)}">` : ''}
+        <img src="assets/images/categories/${escape(category.image)}" width="240" height="116" alt="" loading="lazy" decoding="async">
+      </picture>
       ${icon(category.icon)}
       <span class="category-label"><strong>${escape(category.name)}</strong>${category.description ? `<small>${escape(category.description)}</small>` : ''}</span>
       <span class="category-arrow">${icon('arrow')}</span>
@@ -291,7 +266,7 @@ function setupHomepage() {
       updateControls();
     };
     setupTabs(tabs, 'Хиты продаж', '', selected => { category = selected; render(); });
-    bindProductButtons(list, bestsellers);
+    bindFavoriteButtons(list, bestsellers);
     render();
   });
 
@@ -320,25 +295,17 @@ function setupHomepage() {
   });
 }
 
-store.cart = read('cart');
-store.favorites = read('favorites');
 window.addEventListener('storage', event => {
-  for (const type of Object.keys(keys)) {
-    if (event.key !== keys[type] && event.key !== null) continue;
-    store[type] = read(type);
-    document.dispatchEvent(new CustomEvent('datuna:change', { detail: type }));
-  }
+  if (event.key !== favoritesKey && event.key !== null) return;
+  favorites = readFavorites();
+  announceFavoritesChange();
 });
 
-subscribe(type => {
-  if (type === 'cart') updateCounters();
-  if (type === 'favorites') {
-    for (const button of document.querySelectorAll('[data-favorite]')) {
-      button.setAttribute('aria-pressed', String(store.favorites.includes(button.dataset.favorite)));
-    }
+subscribe(() => {
+  for (const button of document.querySelectorAll('[data-favorite]')) {
+    button.setAttribute('aria-pressed', String(favorites.includes(button.dataset.favorite)));
   }
 });
-updateCounters();
 setupMenu();
 showContacts();
 

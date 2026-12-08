@@ -1,4 +1,4 @@
-import { bindProductButtons, categoryOf, empty, productCard, renderWithProducts, setupTabs } from './main.js';
+import { bindFavoriteButtons, categoryOf, empty, productCard, renderWithProducts, setupTabs } from './main.js';
 
 const list = document.querySelector('[data-catalog]');
 const result = document.querySelector('[data-results]');
@@ -34,6 +34,6 @@ renderWithProducts(list, products => {
   setupTabs(tabs, 'Все товары', category, selected => { category = selected; render(); });
   search.addEventListener('input', render);
   sort.addEventListener('change', render);
-  bindProductButtons(list, products);
+  bindFavoriteButtons(list, products);
   render();
 });

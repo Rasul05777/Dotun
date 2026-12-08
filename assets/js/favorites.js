@@ -1,4 +1,4 @@
-import { bindProductButtons, empty, getFavorites, productCard, renderWithProducts, subscribe } from './main.js';
+import { bindFavoriteButtons, empty, getFavorites, productCard, renderWithProducts, subscribe } from './main.js';
 
 const container = document.querySelector('[data-favorites]');
 
@@ -10,7 +10,7 @@ renderWithProducts(container, products => {
     container.innerHTML = selected.length ? selected.map(productCard).join('') : empty('У вас пока нет избранных товаров.');
     if (focused) container.querySelector('button, a[href]')?.focus();
   };
-  bindProductButtons(container, products);
-  subscribe(type => { if (type === 'favorites') render(); });
+  bindFavoriteButtons(container, products);
+  subscribe(render);
   render();
 });

@@ -1,5 +1,5 @@
 import { config } from './config.js';
-import { addButton, addStructuredData, bindProductButtons, categoryOf, empty, escape, favoriteButton, money, renderWithProducts } from './main.js';
+import { addStructuredData, bindFavoriteButtons, categoryOf, empty, escape, favoriteButton, money, renderWithProducts, whatsappButton } from './main.js';
 
 const container = document.querySelector('[data-product]');
 const slug = new URLSearchParams(location.search).get('slug');
@@ -60,7 +60,7 @@ renderWithProducts(container, products => {
       ${config.demo ? '<p class="demo-note">Демонстрационный товар и цена</p>' : ''}
       <p>${escape(product.weight)} · <span class="stock">${product.inStock ? 'В наличии' : 'Нет в наличии'}</span></p>
       <strong class="static-price">${money(product.price)}</strong>
-      <div class="button-row">${addButton(product)}${favoriteButton(product)}</div>
+      <div class="button-row">${whatsappButton(product)}${favoriteButton(product)}</div>
       <h2>Описание</h2><p>${escape(product.description)}</p>
       <h2>Состав</h2><p>${escape(product.ingredients)}</p>
     </div>
@@ -68,7 +68,7 @@ renderWithProducts(container, products => {
 
   document.querySelector('.breadcrumbs [aria-current]').textContent = product.name;
   updateMetadata(product);
-  bindProductButtons(container, [product]);
+  bindFavoriteButtons(container, [product]);
   container.addEventListener('click', event => {
     const button = event.target.closest('[data-image]');
     if (!button) return;
